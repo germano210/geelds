@@ -30,6 +30,7 @@ public class SecurityConfiguration {
                 .authorizeHttpRequests(authorize -> authorize
                         .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/auth/register").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/pokemons").permitAll()
                         //retira o caminho do h2 para que seja possivel utilizar a interface web, retirar isso dps
                         .requestMatchers("/h2-console/**").permitAll()
                         .requestMatchers("/error").permitAll()
