@@ -10,7 +10,7 @@ import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestTemplate;
 
 import java.util.ArrayList;
-import java.util.HashMap; // Necessário para o mapa de status
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -18,7 +18,7 @@ import java.util.Map;
 @RequestMapping("/api/pokemons")
 public class PokemonController {
     private final RestTemplate restTemplate = new RestTemplate();
-    private final String POKEAPI_URL = "https://pokeapi.co/api/v2/pokemon?limit=25&offset=75";
+    private final String POKEAPI_URL = "https://pokeapi.co/api/v2/pokemon?limit=76&offset=75"; //?limit=25&offset=75
 
     @Cacheable("pokemons")
     @GetMapping
