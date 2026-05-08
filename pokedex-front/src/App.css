@@ -11,8 +11,12 @@
     --cobble-cyan: #4dcde8;          /* Fundo das telas */
     --cobble-cyan-light: #89e8f5;    /* Highlights da tela */
     --cobble-cyan-dark: #3fbacf;     /* Elementos de UI/Bordas internas */
-    --cobble-ui-white: #ffffff;      /* Texto e fundos claros */
+    --cobble-ui-white: rgba(255,255,255,0.45);      /* Texto e fundos claros */
     --bg-external: #222;             /* Fundo da página fora da Pokedex */
+    /*Varuaveis dinamicas*/
+    --panel-bg: var(--cobble-ui-white);
+    --search-bg: var(--cobble-ui-white);
+    --text-color: #333;
 }
 
 /* Reset básico e centralização da aplicação na viewport */
@@ -24,18 +28,56 @@ body {
     justify-content: center;
     align-items: center;
     height: 100vh;
-    overflow: hidden; /* Evita scroll na página principal, scroll interno apenas nos componentes */
+    overflow: hidden;
+}
+/* Modo escuro */
+body.dark-theme {
+    --cobble-red: #d63d3d;           /* Vermelho um tom mais fechado */
+    --cobble-red-shadow: #a12323;
+    --cobble-cyan: #023257;          /* O #4dcde8 #216d7a Ciano escuro */
+    --cobble-cyan-light: #2c8596;
+    --cobble-cyan-dark: #16535e;     /* Divisórias mais escuras */
+    --cobble-ui-white: #a4cbd4;      /* O texto não é branco puro, é um ciano acinzentado */
+    --panel-bg: rgba(0, 0, 0, 0.15); /* Fundo da info-box fica transparente e escuro */
+    --search-bg: rgba(0, 0, 0, 0.3); /* Fundo da pesquisa bem escuro */
+    --text-color: #a4cbd4;           /* Cor do texto interno (HP, Speed, etc) */
+    --bg-external: #111;
+
+    /*--cobble-red: #d63d3d;           !* Cor primária da carcaça *!*/
+    /*--cobble-red-shadow: #a12323;    !* Sombra/Borda da carcaça *!*/
+    /*--cobble-cyan: #216d7a;          !* Fundo das telas *!*/
+    /*--cobble-cyan-light: #2c8596;    !* Highlights da tela *!*/
+    /*--cobble-cyan-dark: #16535e;     !* Elementos de UI/Bordas internas *!*/
+    /*--cobble-ui-white: rgba(255,255,255,0.45);      !* Texto e fundos claros *!*/
+    /*--bg-external: #222;             !* Fundo da página fora da Pokedex *!*/
+    /*!*Varuaveis dinamicas*!*/
+    /*--panel-bg: var(--cobble-ui-white);*/
+    /*--search-bg: var(--cobble-ui-white);*/
+    /*--text-color: #333;*/
 }
 
 /* * Container Principal (Moldura da Pokédex)
  * Simula o dispositivo físico com bordas espessas e sombreamento.
  */
+.theme-toggle-btn {
+    background-color: rgba(0,0,0,0.3);
+    color: var(--cobble-ui-white);
+    border: 1px solid var(--cobble-cyan-light);
+    border-radius: 5px;
+    padding: 5px 10px;
+    font-family: 'VT323', monospace;
+    font-size: 1.2rem;
+    cursor: pointer;
+    transition: background 0.3s;
+}
+.theme-toggle-btn:hover {
+    background-color: rgba(255,255,255,0.2);
+}
 .pokedex-frame {
-    width: 95vw;
-    max-width: 1000px;
-    height: 85vh;
+    width: 100vw;
+    height: 100vh;
     background-color: var(--cobble-red);
-    border: 8px solid var(--cobble-red-shadow);
+    border: 20px solid var(--cobble-red-shadow);
     border-radius: 20px;
     padding: 15px 30px;
     /* Box-shadow duplo: externo para profundidade, interno para acabamento */
@@ -79,6 +121,37 @@ body {
 
 .header-stats {
     font-size: 1.2rem;
+    white-space: nowrap;
+}
+
+/**
+   Mexe na parte do header da direita.
+ */
+.header-right-container {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.account-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.2s ease-in-out;
+    text-decoration: none;
+    filter: invert(1);
+}
+.account-btn:hover {
+    transform: scale(1.1);
+}
+
+.account-img {
+    width: 32px;
+    height: 32px;
+    object-fit: contain;
+    /* Mantém a estética pixelada */
+    image-rendering: pixelated;
+    filter: drop-shadow(2px 2px 0px rgba(0,0,0,0.2));
 }
 
 /* * Área de Conteúdo Principal (Split View)
@@ -103,9 +176,15 @@ body {
 /* --- Painel Esquerdo: Lista de Pokémons --- */
 .left-pane {
     flex: 3; /* Ocupa 60% do espaço disponível */
+    transition: flex 0.5s cubic-bezier(0.25, 0.8, 0.25, 1);
     padding: 10px;
     overflow-y: auto;
     border-right: 4px solid var(--cobble-cyan-dark); /* Divisor visual */
+}
+
+/* O estado quando o mouse for para a direita */
+.left-pane.shrunk {
+    flex: 1;
 }
 
 /* Scrollbar customizada para manter a imersão visual (WebKit only) */
@@ -124,9 +203,10 @@ body {
 /* Grid responsivo para os slots de Pokémon */
 .pokedex-grid {
     display: grid;
-    /* Auto-fill preenche o espaço com colunas de no mínimo 80px */
-    grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
-    gap: 8px;
+    /* Auto-fill preenche o espaço com colunas */
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 15px;
+    padding-right: 10px;
 }
 
 /* Card individual do Grid */
@@ -174,15 +254,20 @@ body {
 /* --- Painel Direito: Detalhes --- */
 .right-pane {
     flex: 2; /* Ocupa 40% do espaço */
+    transition: flex 0.5s cubic-bezier(0.25, 0.8, 0.25, 1);
     padding: 15px;
     display: flex;
     flex-direction: column;
     gap: 15px;
 }
+/* O estado quando o mouse entra aqui */
+.right-pane.expanded {
+    flex: 4; /* Cresce para tomar o dobro do espaço */
+}
 
 /* Input de Busca estilizado */
 .search-container {
-    background-color: var(--cobble-ui-white);
+    background-color: var(--search-bg);
     border-radius: 5px;
     padding: 5px 10px;
     display: flex;
@@ -196,7 +281,7 @@ body {
     font-family: 'VT323', monospace;
     font-size: 1.5rem;
     width: 100%;
-    color: #333;
+    color: var(--text-color);
     background: transparent;
 }
 
@@ -239,11 +324,11 @@ body {
 /* Card de Informações textuais */
 .info-box {
     flex: 1;
-    background-color: var(--cobble-ui-white);
+    background-color: var(--panel-bg);
     border-radius: 5px;
     padding: 10px;
     border: 2px solid var(--cobble-cyan-dark);
-    color: #333;
+    color: var(--text-color);
 }
 
 .info-title {
@@ -251,6 +336,7 @@ body {
     font-size: 1.5rem;
     text-transform: capitalize;
 }
+
 
 /* * Badges de Tipos
  * Mapeamento completo de cores para todos os tipos oficiais.
