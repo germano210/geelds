@@ -1,9 +1,10 @@
-import { useState, useEffect, useContext } from 'react';
+import { useState, useEffect, useContext, useRef } from 'react';
 import { AuthContext } from '../../contexts/AuthContext';
 import api from '../../services/api';
 import '../../App.css';
 import accountIcon from '../../assets/account.png'
 import { Login } from '../login/Login';
+import { Builds } from '../../components/builds/Builds';
 
 export const Pokedex = () => {
     // --- CONTEXTO DE AUTENTICAÇÃO ---
@@ -11,6 +12,16 @@ export const Pokedex = () => {
 
     // --- ESTADO DA ANIMAÇÃO ---
     const [isRightPanelExpanded, setIsRightPanelExpanded] = useState(false);
+    // Hitbox da aba ativa cresce HITBOX px por cima da outra (histerese), evita o "pisca" na borda
+    const rightPaneRef = useRef(null);
+    const HITBOX = 80;
+    const handlePaneMove = (e) => {
+        const el = rightPaneRef.current;
+        if (!el) return;
+        const borda = el.getBoundingClientRect().left;
+        if (!isRightPanelExpanded && e.clientX > borda + HITBOX) setIsRightPanelExpanded(true);
+        else if (isRightPanelExpanded && e.clientX < borda - HITBOX) setIsRightPanelExpanded(false);
+    };
 
     // --- ESTADOS E LÓGICA  ---
     const [pokemons, setPokemons] = useState([]);
@@ -19,6 +30,7 @@ export const Pokedex = () => {
     const [isDarkMode, setIsDarkMode] = useState(true);
     const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
     const [showLoginMessage, setShowLoginMessage] = useState(false);
+    const [activeTab, setActiveTab] = useState('stats');
 
     const formatId = (id) => {
         return id.toString().padStart(4, '0');
@@ -124,7 +136,7 @@ export const Pokedex = () => {
                 </div>
             </div>
 
-            <div className="main-screen">
+            <div className="main-screen" onMouseMove={handlePaneMove} onMouseLeave={() => setIsRightPanelExpanded(false)}>
 
                 {/* PAINEL ESQUERDO */}
                 <div className={`left-pane ${isRightPanelExpanded ? 'shrunk' : ''}`}>
@@ -159,8 +171,7 @@ export const Pokedex = () => {
                 {/* PAINEL DIREITO */}
                 <div
                     className={`right-pane ${isRightPanelExpanded ? 'expanded' : ''}`}
-                    onMouseEnter={() => setIsRightPanelExpanded(true)}
-                    onMouseLeave={() => setIsRightPanelExpanded(false)}
+                    ref={rightPaneRef}
                 >
                     <div className="search-container">
                         <span style={{marginRight: '10px', color: '#666'}}>🔍</span>
@@ -187,7 +198,9 @@ export const Pokedex = () => {
                     </div>
 
                     <div className="info-box">
-                        {selectedPokemon ? (
+                        {selectedPokemon && activeTab === 'builds' ? (
+                            <Builds pokemon={selectedPokemon} />
+                        ) : selectedPokemon ? (
                             <>
                                 <h2 className="info-title">
                                     {formatId(selectedPokemon.numero)} {selectedPokemon.nome}
@@ -222,7 +235,8 @@ export const Pokedex = () => {
                     </div>
 
                     <div className="footer-tabs">
-                        <div className="tab-icon" title="List"></div>
+                        <div className={`tab-icon tab-builds ${activeTab === 'builds' ? 'active' : ''}`} title="Builds"
+                             onClick={() => setActiveTab(activeTab === 'builds' ? 'stats' : 'builds')}>Builds</div>
                         <div className="tab-icon" title="Stats"></div>
                         <div className="tab-icon" title="Moves"></div>
                         <div className="tab-icon" title="Bag"></div>
@@ -235,4 +249,4 @@ export const Pokedex = () => {
             )}
         </div>
     );
-};
+};
